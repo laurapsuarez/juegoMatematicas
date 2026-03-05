@@ -8,11 +8,11 @@ WINDOW_W = 640
 WINDOW_H = 480
 
 # --- Detección de mano ---
-PINCH_THRESHOLD       = 0.07   # distancia normalizada pulgar-índice para dibujar
+PINCH_THRESHOLD       = 0.08   # distancia normalizada pulgar-índice para dibujar
 MAX_HANDS             = 1
 DETECTION_CONFIDENCE  = 0.7
 TRACKING_CONFIDENCE   = 0.5
-POINT_BUFFER_SIZE     = 6      # suavizado del trazo
+POINT_BUFFER_SIZE     = 8      # suavizado del trazo
 
 # --- Modelo ---
 MODEL_PATH = "mnist_model.h5"  # relativo a la carpeta del proyecto

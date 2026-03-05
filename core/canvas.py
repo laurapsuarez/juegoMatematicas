@@ -22,7 +22,7 @@ class Canvas:
         """Dibuja un trazo continuo hasta (x, y)."""
         if self._prev_x is not None:
             dist = np.hypot(x - self._prev_x, y - self._prev_y)
-            if dist < 100:                      # evita saltos bruscos
+            if dist < 150:                      # evita saltos bruscos
                 cv2.line(self.surface,
                          (self._prev_x, self._prev_y), (x, y),
                          (255, 255, 255), thickness)
