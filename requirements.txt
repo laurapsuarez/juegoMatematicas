@@ -1,0 +1,5 @@
+opencv-python
+mediapipe
+tensorflow==2.13.0
+numpy
+protobuf==3.20.3

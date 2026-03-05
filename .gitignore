@@ -1,0 +1,21 @@
+# Entorno virtual
+.venv/
+
+# Modelo entrenado (pesado)
+*.h5
+*.keras
+
+# Datos de entrenamiento
+training_data/
+
+# Assets placeholders
+assets/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Sistema
+.DS_Store
+Thumbs.db
