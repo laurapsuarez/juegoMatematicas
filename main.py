@@ -59,6 +59,7 @@ class App:
         self.fist_submit_cooldown  = 0.9
         self.menu_buttons          = {}
         self.game_menu_buttons     = {}
+        self.game_over_buttons     = {}
         self.camera_w              = 640
         self.camera_h              = 480
 
@@ -120,6 +121,15 @@ class App:
                         elif action == "back_menu":          self.state = State.MENU
                         elif action.startswith("set_time_"):
                             self.rapid_time_limit = int(action.split("_")[2])
+
+                    elif self.state == State.GAME_OVER:
+                        action = HUD.check_button_click(self.game_over_buttons, x, y)
+                        if action == "retry":
+                            if hasattr(self, '_last_game_mode') and self._last_game_mode == "sumas":
+                                self._start_sumas_rapidas()
+                            else:
+                                self._start_game()
+                        elif action == "back_menu":          self.state = State.MENU
 
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event.key)
@@ -271,6 +281,9 @@ class App:
                     self._start_sumas_rapidas()
                 else:
                     self._start_game()
+            elif key in (pygame.K_ESCAPE, pygame.K_m):
+                self.state = State.MENU
+                self.canvas.clear()
             elif key == pygame.K_q:
                 self._cleanup()
 
@@ -401,10 +414,10 @@ class App:
 
     def _handle_game_over(self, frame):
         if hasattr(self, '_last_game_mode') and self._last_game_mode == "sumas":
-            HUD.draw_rapid_sum_game_over(self.screen, self.rapid_sum.correct_count,
+            self.game_over_buttons = HUD.draw_rapid_sum_game_over(self.screen, self.rapid_sum.correct_count,
                                          self.rapid_sum.game_over_message)
         else:
-            HUD.draw_game_over(self.screen, self.game.score, self.game.level)
+            self.game_over_buttons = HUD.draw_game_over(self.screen, self.game.score, self.game.level)
 
     # ── Helpers ────────────────────────────────────────────────
 

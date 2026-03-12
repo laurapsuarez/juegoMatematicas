@@ -1,4 +1,3 @@
-
 # ============================================================
 #  ui/hud.py
 #  Paleta: F5276C (rosa), F54927 (naranja rojo), F5B027 (amarillo)
@@ -468,7 +467,7 @@ class HUD:
         cls._blit_centered(screen, t, w//2, int(h*0.52))
         t = cls.FONT_LARGE.render(f"Nivel alcanzado: {level}", True, cls.YELLOW)
         cls._blit_centered(screen, t, w//2, int(h*0.61))
-        t = cls.FONT.render("ESPACIO = reintentar  |  Q = salir", True, cls.ORANGE)
+        t = cls.FONT.render("ESPACIO = reintentar  |  Q = salir |  m = menu", True, cls.ORANGE)
         cls._blit_centered(screen, t, w//2, int(h*0.73))
 
     # ----------------------------------------------------------

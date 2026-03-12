@@ -18,7 +18,7 @@ POINT_BUFFER_SIZE     = 8      # suavizado del trazo
 MODEL_PATH = "mnist_model.h5"  # relativo a la carpeta del proyecto
 
 # --- Juego ---
-TIME_LIMIT        = 15   # segundos por operación
+TIME_LIMIT        = 20   # segundos por operación
 FEEDBACK_DURATION = 2    # segundos que se muestra el feedback
 INITIAL_LIVES     = 5
 POINTS_PER_LEVEL  = 10   # base de puntos (se multiplica por nivel)

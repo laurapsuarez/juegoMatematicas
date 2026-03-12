@@ -11,6 +11,7 @@ training_data/
 # Assets placeholders
 assets/
 
+
 # Python cache
 __pycache__/
 *.pyc
@@ -19,3 +20,12 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+dist/
+build/
+*.rar
+*.exe
+__pycache__/
+*.pyc
+*.h5
+.venv/
