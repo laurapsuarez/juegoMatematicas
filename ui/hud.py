@@ -7,6 +7,7 @@
 import pygame
 import cv2
 import numpy as np
+import time
 from config import TIME_LIMIT
 
 
@@ -28,7 +29,37 @@ class HUD:
     GREEN   = (80,  220, 120)   # solo para correcto/vidas
     RED_ERR = (220,  50,  50)   # solo para errores
 
+    # Variables para la animación
+    TUTORIAL_FRAMES  = []   # lista de surfaces pygame
+    TUTORIAL_TIMER   = 0.0  # tiempo del último frame
+    TUTORIAL_INDEX   = 0    # frame actual
+    TUTORIAL_FPS     = 6   # fotogramas por segundo    
+
     # ----------------------------------------------------------
+
+    @classmethod
+    def load_tutorial(cls, folder_path: str):
+        """Carga todos los PNG de la carpeta en orden."""
+        import os, re
+        if cls.TUTORIAL_FRAMES:
+            return  # ya cargados
+
+        if not os.path.exists(folder_path):
+            print(f"[HUD] ⚠ No encontrada carpeta tutorial: {folder_path}")
+            return
+
+        files = sorted([
+            f for f in os.listdir(folder_path)
+            if f.lower().endswith(".png")
+        ])
+
+        for f in files:
+            full = os.path.join(folder_path, f)
+            cls.TUTORIAL_FRAMES.append(
+                pygame.image.load(full).convert_alpha()
+            )
+
+        print(f"[HUD] ✓ Tutorial: {len(cls.TUTORIAL_FRAMES)} frames cargados")
     @classmethod
     def init_font(cls):
         screen = pygame.display.get_surface()
@@ -126,7 +157,7 @@ class HUD:
                          (int(w*0.78), int(h*0.34)), 1)
 
         bx1, bx2  = int(w*0.28), int(w*0.72)
-        accents   = [cls.PINK, cls.ORANGE, cls.YELLOW]
+        accents   = [cls.PINK, cls.ORANGE, cls.YELLOW, cls.PINK]
         buttons   = {
             "play": {
                 "label": "JUGAR",
@@ -139,6 +170,12 @@ class HUD:
                 "x1": bx1, "y1": int(h*0.52),
                 "x2": bx2, "y2": int(h*0.63),
                 "action": "start_practice"
+            },
+            "instructions": {                       
+                "label": "INSTRUCCIONES",
+                "x1": bx1, "y1": int(h*0.62),
+                "x2": bx2, "y2": int(h*0.72),
+                "action": "show_instructions"
             },
             "quit": {
                 "label": "SALIR",
@@ -160,6 +197,8 @@ class HUD:
             cls._blit_centered(screen, t, w//2, int(h*0.84) + i * int(h*0.04))
 
         return buttons
+
+
 
     # ----------------------------------------------------------
     @classmethod
@@ -196,6 +235,7 @@ class HUD:
                 "x2": bx2, "y2": int(h*0.53),
                 "action": "start_sumas"
             },
+            
             "menu": {
                 "label": "VOLVER AL MENU",
                 "x1": bx1, "y1": int(h*0.75),
@@ -231,10 +271,95 @@ class HUD:
             }
             tx += btn_w + int(w*0.04)
 
-        accents = [cls.PINK, cls.ORANGE, cls.YELLOW]
+        accents = [cls.PINK, cls.ORANGE, cls.YELLOW, cls.PINK]
         for i, (key, btn) in enumerate([(k, v) for k, v in buttons.items()
                                          if not k.startswith("time_")]):
             cls._draw_button(screen, btn, accent=accents[i % 3])
+
+        return buttons
+    # ----------------------------------------------------------
+    @classmethod
+    def draw_instructions(cls, screen):
+        """Pantalla de instrucciones con animación GIF."""
+        cls.init_font()
+        w, h = screen.get_size()
+
+        cls.overlay_rect(screen, 0, 0, w, h, color=cls.DARK, alpha=0.78)
+        cls._decorative_lines(screen)
+
+        px1, py1 = int(w*0.05), int(h*0.05)
+        px2, py2 = int(w*0.95), int(h*0.95)
+        cls.overlay_rect(screen, px1, py1, px2, py2, color=cls.DARK2, alpha=0.88)
+        pygame.draw.rect(screen, cls.PINK,   (px1, py1, px2-px1, py2-py1), 2)
+        pygame.draw.rect(screen, cls.ORANGE, (px1+3, py1+3, px2-px1-6, py2-py1-6), 1)
+
+        # Título
+        t = cls.FONT_LARGE.render("COMO JUGAR", True, cls.PINK)
+        cls._blit_centered(screen, t, w//2, int(h*0.12))
+        pygame.draw.line(screen, cls.ORANGE,
+                        (int(w*0.15), int(h*0.18)),
+                        (int(w*0.85), int(h*0.18)), 1)
+
+        # ── Animación GIF (lado izquierdo) ──────────────────────
+        gif_x1 = int(w*0.08)
+        gif_y1 = int(h*0.22)
+        gif_w  = int(w*0.38)
+        gif_h  = int(h*0.55)
+
+        if cls.TUTORIAL_FRAMES:
+            # Avanzar frame según tiempo
+            now = time.time()
+            if now - cls.TUTORIAL_TIMER >= 1.0 / cls.TUTORIAL_FPS:
+                cls.TUTORIAL_INDEX = (cls.TUTORIAL_INDEX + 1) % len(cls.TUTORIAL_FRAMES)
+                cls.TUTORIAL_TIMER = now
+                
+
+            frame = pygame.transform.scale(
+                cls.TUTORIAL_FRAMES[cls.TUTORIAL_INDEX], (gif_w, gif_h)
+            )
+            screen.blit(frame, (gif_x1, gif_y1))
+            pygame.draw.rect(screen, cls.ORANGE, (gif_x1, gif_y1, gif_w, gif_h), 2)
+        else:
+            # Placeholder si no hay frames
+            cls.overlay_rect(screen, gif_x1, gif_y1,
+                            gif_x1+gif_w, gif_y1+gif_h,
+                            color=(30,15,25), alpha=0.90)
+            pygame.draw.rect(screen, cls.GRAY,
+                            (gif_x1, gif_y1, gif_w, gif_h), 1)
+            t = cls.FONT_SMALL.render("sin animacion", True, cls.GRAY)
+            cls._blit_centered(screen, t, gif_x1 + gif_w//2, gif_y1 + gif_h//2)
+
+        # ── Instrucciones (lado derecho) ────────────────────────
+        tx = int(w*0.54)
+        steps = [
+            (cls.PINK,   "1. PELLIZCA",      "Junta pulgar e indice"),
+            (cls.ORANGE, "2. DIBUJA",        "Escribe la respuesta en el aire"),
+            (cls.YELLOW, "3. ENVIA",         "Cierra el puno para confirmar"),
+        ]
+
+        sy = int(h*0.24)
+        step_h = int(h*0.12)
+        for color, titulo, detalle in steps:
+            # Línea de acento izquierda
+            pygame.draw.rect(screen, color, (tx - 8, sy, 4, int(step_h*0.8)))
+            t = cls.FONT.render(titulo, True, color)
+            screen.blit(t, (tx, sy))
+            t = cls.FONT_SMALL.render(detalle, True, cls.GRAY)
+            screen.blit(t, (tx, sy + int(step_h*0.45)))
+            sy += step_h
+
+        # ── Botón continuar ─────────────────────────────────────
+        bx1, bx2 = int(w*0.30), int(w*0.70)
+        by1, by2 = int(h*0.83), int(h*0.92)
+        buttons = {
+            "continue": {
+                "label": "CONTINUAR",
+                "x1": bx1, "y1": by1,
+                "x2": bx2, "y2": by2,
+                "action": "continue"
+            }
+        }
+        cls._draw_button(screen, buttons["continue"], accent=cls.PINK)
 
         return buttons
 

@@ -60,14 +60,18 @@ class App:
         self.menu_buttons          = {}
         self.game_menu_buttons     = {}
         self.game_over_buttons     = {}
+        self.instructions_buttons  = {} 
         self.camera_w              = 640
         self.camera_h              = 480
 
         self.cap = cv2.VideoCapture(0)
 
+        tutorial_path = os.path.join(base_dir, "assets", "tutorial")
+        HUD.load_tutorial(tutorial_path)
+
     # ----------------------------------------------------------
     def run(self):
-        # ✅ global declarado UNA SOLA VEZ al inicio de run()
+        
         global WINDOW_W, WINDOW_H
 
         ret, test_frame = self.cap.read()
@@ -100,7 +104,7 @@ class App:
                 if event.type == pygame.QUIT:
                     running = False
 
-                # ✅ sin "global" aquí, ya está declarado arriba
+               
                 elif event.type == pygame.VIDEORESIZE:
                     WINDOW_W = event.w
                     WINDOW_H = event.h
@@ -112,6 +116,7 @@ class App:
                         action = HUD.check_button_click(self.menu_buttons, x, y)
                         if action == "start_game":       self.state = State.MENU_GAME
                         elif action == "start_practice": self._start_practice()
+                        elif action == "show_instructions": self.state = State.INSTRUCTIONS
                         elif action == "quit":           running = False
 
                     elif self.state == State.MENU_GAME:
@@ -129,7 +134,13 @@ class App:
                                 self._start_sumas_rapidas()
                             else:
                                 self._start_game()
-                        elif action == "back_menu":          self.state = State.MENU
+                        elif action == "back_menu":          
+                            self.state = State.MENU
+
+                    elif self.state == State.INSTRUCTIONS:  # ← nuevo bloque
+                        action = HUD.check_button_click(self.instructions_buttons, x, y)
+                        if action == "continue":
+                            self.state = State.MENU
 
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event.key)
@@ -166,6 +177,8 @@ class App:
                 self._handle_menu()
             elif self.state == State.MENU_GAME:
                 self._handle_menu_game()
+            elif self.state == State.INSTRUCTIONS:      # ← nuevo
+                self._handle_instructions()
             elif self.state == State.PRACTICE:
                 self._handle_practice(frame, hand)
             elif self.state == State.PLAYING:
@@ -294,6 +307,9 @@ class App:
 
     def _handle_menu_game(self):
         self.game_menu_buttons = HUD.draw_menu_game(self.screen, self.rapid_time_limit)
+        
+    def _handle_instructions(self):
+        self.instructions_buttons = HUD.draw_instructions(self.screen)
 
     def _handle_practice(self, frame, hand):
         h, w = frame.shape[:2]

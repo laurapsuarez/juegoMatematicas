@@ -7,7 +7,8 @@
 class State:
     MENU          = "menu"
     MENU_GAME     = "menu_game"        # Elegir entre reto o sumas rápidas
-    PLAYING       = "playing"          # Reto matemático
+    PLAYING       = "playing" 
+    INSTRUCTIONS = "instructions"         # Reto matemático
     SUMAS_RAPIDAS = "sumas_rapidas"    # Modo sumas rápidas
     PRACTICE      = "practice"
     WAITING       = "waiting"          # feedback entre operaciones
