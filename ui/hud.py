@@ -33,7 +33,7 @@ class HUD:
     TUTORIAL_FRAMES  = []   # lista de surfaces pygame
     TUTORIAL_TIMER   = 0.0  # tiempo del último frame
     TUTORIAL_INDEX   = 0    # frame actual
-    TUTORIAL_FPS     = 6   # fotogramas por segundo    
+    TUTORIAL_FPS     = 2   # fotogramas por segundo    
 
     # ----------------------------------------------------------
 
@@ -280,7 +280,6 @@ class HUD:
     # ----------------------------------------------------------
     @classmethod
     def draw_instructions(cls, screen):
-        """Pantalla de instrucciones con animación GIF."""
         cls.init_font()
         w, h = screen.get_size()
 
@@ -295,24 +294,27 @@ class HUD:
 
         # Título
         t = cls.FONT_LARGE.render("COMO JUGAR", True, cls.PINK)
-        cls._blit_centered(screen, t, w//2, int(h*0.12))
+        cls._blit_centered(screen, t, w//2, int(h*0.11))
         pygame.draw.line(screen, cls.ORANGE,
-                        (int(w*0.15), int(h*0.18)),
-                        (int(w*0.85), int(h*0.18)), 1)
+                        (int(w*0.15), int(h*0.17)),
+                        (int(w*0.85), int(h*0.17)), 1)
 
-        # ── Animación GIF (lado izquierdo) ──────────────────────
+        # ── Animación GIF ──────────────────────────────────────
         gif_x1 = int(w*0.08)
-        gif_y1 = int(h*0.22)
-        gif_w  = int(w*0.38)
+        gif_y1 = int(h*0.20)
+        gif_w  = int(w*0.50)
         gif_h  = int(h*0.55)
 
         if cls.TUTORIAL_FRAMES:
-            # Avanzar frame según tiempo
-            now = time.time()
-            if now - cls.TUTORIAL_TIMER >= 1.0 / cls.TUTORIAL_FPS:
+            now     = time.time()
+            interval = 1 / cls.TUTORIAL_FPS  # ej: 0.5 segundos por frame
+
+            if cls.TUTORIAL_TIMER == 0.0:
+                cls.TUTORIAL_TIMER = now  # inicializar la primera vez
+
+            if now - cls.TUTORIAL_TIMER >= interval:
                 cls.TUTORIAL_INDEX = (cls.TUTORIAL_INDEX + 1) % len(cls.TUTORIAL_FRAMES)
-                cls.TUTORIAL_TIMER = now
-                
+                cls.TUTORIAL_TIMER = now  # resetear desde ahora
 
             frame = pygame.transform.scale(
                 cls.TUTORIAL_FRAMES[cls.TUTORIAL_INDEX], (gif_w, gif_h)
@@ -320,37 +322,98 @@ class HUD:
             screen.blit(frame, (gif_x1, gif_y1))
             pygame.draw.rect(screen, cls.ORANGE, (gif_x1, gif_y1, gif_w, gif_h), 2)
         else:
-            # Placeholder si no hay frames
             cls.overlay_rect(screen, gif_x1, gif_y1,
                             gif_x1+gif_w, gif_y1+gif_h,
                             color=(30,15,25), alpha=0.90)
-            pygame.draw.rect(screen, cls.GRAY,
-                            (gif_x1, gif_y1, gif_w, gif_h), 1)
+            pygame.draw.rect(screen, cls.GRAY, (gif_x1, gif_y1, gif_w, gif_h), 1)
             t = cls.FONT_SMALL.render("sin animacion", True, cls.GRAY)
-            cls._blit_centered(screen, t, gif_x1 + gif_w//2, gif_y1 + gif_h//2)
+            cls._blit_centered(screen, t, gif_x1+gif_w//2, gif_y1+gif_h//2)
 
-        # ── Instrucciones (lado derecho) ────────────────────────
-        tx = int(w*0.54)
-        steps = [
-            (cls.PINK,   "1. PELLIZCA",      "Junta pulgar e indice"),
-            (cls.ORANGE, "2. DIBUJA",        "Escribe la respuesta en el aire"),
-            (cls.YELLOW, "3. ENVIA",         "Cierra el puno para confirmar"),
-        ]
+        # ── Texto sincronizado con el frame ───────────────────
+        idx = cls.TUTORIAL_INDEX
 
-        sy = int(h*0.24)
-        step_h = int(h*0.12)
-        for color, titulo, detalle in steps:
-            # Línea de acento izquierda
-            pygame.draw.rect(screen, color, (tx - 8, sy, 4, int(step_h*0.8)))
-            t = cls.FONT.render(titulo, True, color)
-            screen.blit(t, (tx, sy))
-            t = cls.FONT_SMALL.render(detalle, True, cls.GRAY)
-            screen.blit(t, (tx, sy + int(step_h*0.45)))
-            sy += step_h
+        if idx <= 8:
+            step_num    = ""
+            step_title  = "PELLIZCA"
+            step_color  = cls.PINK
+            step_lines  = [
+                "Junta el pulgar y el indice",
+                "como si tomaras un lapiz",
+                "",
+                "Cuando los dedos esten juntos",
+                "el cursor se pone verde",
+            ]
+        elif idx <= 15:
+            step_num    = ""
+            step_title  = "ESCRIBE"
+            step_color  = cls.ORANGE
+            step_lines  = [
+                "Dibuja la respuesta en el aire",
+                "frente a la camara",
+                "",
+                "Mueve la mano despacio",
+                "para un trazo mas preciso",
+            ]
+        else:
+            step_num    = ""
+            step_title  = "ENVIA"
+            step_color  = cls.YELLOW
+            step_lines  = [
+                "Cierra todos los dedos",
+                "formando un puño",
+                "",
+                "El juego leera tu respuesta",
+                "automaticamente",
+            ]
 
-        # ── Botón continuar ─────────────────────────────────────
-        bx1, bx2 = int(w*0.30), int(w*0.70)
-        by1, by2 = int(h*0.83), int(h*0.92)
+        # Panel del texto
+        tx1 = gif_x1 + gif_w + int(w*0.04)
+        tx2 = int(w*0.93)
+        ty1 = gif_y1
+        ty2 = gif_y1 + gif_h
+        cls.overlay_rect(screen, tx1, ty1, tx2, ty2, color=cls.DARK, alpha=0.60)
+        pygame.draw.rect(screen, step_color, (tx1, ty1, 4, ty2-ty1))
+        pygame.draw.rect(screen, step_color, (tx1, ty1, tx2-tx1, ty2-ty1), 1)
+
+        # Número de paso grande
+        t = cls.FONT_TITLE.render(step_num, True, step_color)
+        t.set_alpha(40)  # muy tenue de fondo
+        screen.blit(t, (tx1 + int(w*0.01), ty1 + int(h*0.02)))
+
+        # Título del paso
+        t = cls.FONT_LARGE.render(step_title, True, step_color)
+        screen.blit(t, (tx1 + int(w*0.02), ty1 + int(h*0.08)))
+
+        pygame.draw.line(screen, step_color,
+                        (tx1 + int(w*0.01), ty1 + int(h*0.18)),
+                        (tx2 - int(w*0.01), ty1 + int(h*0.18)), 1)
+
+        # Líneas de descripción
+        for i, line in enumerate(step_lines):
+            if line == "":
+                continue
+            t = cls.FONT_SMALL.render(line, True, cls.WHITE if i < 2 else cls.GRAY)
+            screen.blit(t, (tx1 + int(w*0.02), ty1 + int(h*0.22) + i * int(h*0.07)))
+
+        # Indicador de pasos (3 puntos)
+        dot_y = int(h*0.79)
+        dot_cx = w // 2
+        steps_labels = ["PELLIZCA", "ESCRIBE", "ENVIA"]
+        step_actual  = 0 if idx <= 8 else 1 if idx <= 15 else 2
+        for i, label in enumerate(steps_labels):
+            active = (i == step_actual)
+            color  = [cls.PINK, cls.ORANGE, cls.YELLOW][i]
+            r      = int(h*0.018) if active else int(h*0.010)
+            cx     = dot_cx + (i - 1) * int(w*0.12)
+            pygame.draw.circle(screen, color, (cx, dot_y), r)
+            if not active:
+                pygame.draw.circle(screen, color, (cx, dot_y), r, 1)
+            t = cls.FONT_SMALL.render(label, True, color if active else cls.GRAY)
+            cls._blit_centered(screen, t, cx, dot_y + int(h*0.04))
+
+        # Botón continuar
+        bx1, bx2 = int(w*0.35), int(w*0.65)
+        by1, by2 = int(h*0.87), int(h*0.94)
         buttons = {
             "continue": {
                 "label": "CONTINUAR",
