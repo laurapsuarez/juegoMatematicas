@@ -93,8 +93,9 @@ class HUD:
             rgb     = cv2.cvtColor(canvas_surface.copy(), cv2.COLOR_BGR2RGB)
             swapped = np.ascontiguousarray(np.swapaxes(rgb, 0, 1))
             pg      = pygame.surfarray.make_surface(swapped)
+            pg.set_colorkey((0, 0, 0))  # negro transparente
             scaled  = pygame.transform.scale(pg, (w, h))
-            screen.blit(scaled, (0, 0), special_flags=pygame.BLEND_ADD)
+            screen.blit(scaled, (0, 0))
         except Exception as e:
             print(f"[HUD] canvas error: {e}")
 
@@ -157,7 +158,7 @@ class HUD:
                          (int(w*0.78), int(h*0.34)), 1)
 
         bx1, bx2  = int(w*0.28), int(w*0.72)
-        accents   = [cls.PINK, cls.ORANGE, cls.YELLOW, cls.PINK]
+        accents   = [cls.PINK, cls.ORANGE, cls.YELLOW,]
         buttons   = {
             "play": {
                 "label": "JUGAR",
@@ -170,12 +171,6 @@ class HUD:
                 "x1": bx1, "y1": int(h*0.52),
                 "x2": bx2, "y2": int(h*0.63),
                 "action": "start_practice"
-            },
-            "instructions": {                       
-                "label": "INSTRUCCIONES",
-                "x1": bx1, "y1": int(h*0.62),
-                "x2": bx2, "y2": int(h*0.72),
-                "action": "show_instructions"
             },
             "quit": {
                 "label": "SALIR",

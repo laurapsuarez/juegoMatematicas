@@ -61,6 +61,7 @@ class App:
         self.game_menu_buttons     = {}
         self.game_over_buttons     = {}
         self.instructions_buttons  = {} 
+        self.next_state_after_instructions = None
         self.camera_w              = 640
         self.camera_h              = 480
 
@@ -116,7 +117,6 @@ class App:
                         action = HUD.check_button_click(self.menu_buttons, x, y)
                         if action == "start_game":       self.state = State.MENU_GAME
                         elif action == "start_practice": self._start_practice()
-                        elif action == "show_instructions": self.state = State.INSTRUCTIONS
                         elif action == "quit":           running = False
 
                     elif self.state == State.MENU_GAME:
@@ -140,7 +140,7 @@ class App:
                     elif self.state == State.INSTRUCTIONS:  # ← nuevo bloque
                         action = HUD.check_button_click(self.instructions_buttons, x, y)
                         if action == "continue":
-                            self.state = State.MENU
+                            self.state = self.next_state_after_instructions
 
                 elif event.type == pygame.KEYDOWN:
                     self._handle_key(event.key)
@@ -300,6 +300,10 @@ class App:
             elif key == pygame.K_q:
                 self._cleanup()
 
+        elif self.state == State.INSTRUCTIONS:
+            if key == pygame.K_SPACE:
+                self.state = self.next_state_after_instructions
+
     # ── Handlers de estado ─────────────────────────────────────
 
     def _handle_menu(self):
@@ -441,7 +445,8 @@ class App:
         self.game.reset()
         self.canvas.clear()
         self.game.new_operation()
-        self.state = State.PLAYING
+        self.next_state_after_instructions = State.PLAYING
+        self.state = State.INSTRUCTIONS
         self._last_game_mode = "reto"
 
     def _start_sumas_rapidas(self):
@@ -452,14 +457,16 @@ class App:
         self.canvas.clear()
         self.sumas_prediction = ""
         self.sumas_confidence = 0.0
-        self.state = State.SUMAS_RAPIDAS
+        self.next_state_after_instructions = State.SUMAS_RAPIDAS
+        self.state = State.INSTRUCTIONS
         self._last_game_mode = "sumas"
 
     def _start_practice(self):
         self.canvas.clear()
         self.practice_prediction = ""
         self.practice_confidence = 0.0
-        self.state = State.PRACTICE
+        self.next_state_after_instructions = State.PRACTICE
+        self.state = State.INSTRUCTIONS
         print("\n[Práctica] Dibuja un número y pulsa R. ESC/M = menú.\n")
 
     def _cleanup(self):

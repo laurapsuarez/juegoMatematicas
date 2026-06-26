@@ -25,7 +25,7 @@ class Canvas:
             if dist < 150:                      # evita saltos bruscos
                 cv2.line(self.surface,
                          (self._prev_x, self._prev_y), (x, y),
-                         (255, 255, 255), thickness)
+                         (39, 73, 245), thickness)
         self._prev_x, self._prev_y = x, y
 
     def lift_pen(self):
